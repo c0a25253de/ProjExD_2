@@ -67,6 +67,27 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
         tate = False
     return yoko, tate
 
+def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
+    """
+    引数: なし
+    戻り値: 移動量タプル (dx, dy) と回転・反転済みこうかとんSurfaceの辞書
+    押下キーの合計移動量に応じてこうかとんの向きを切り替えるための辞書を生成する
+    """
+    base_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
+    flip_img = pg.transform.flip(base_img, True, False)
+    kk_dict: dict[tuple[int, int], pg.Surface] = {
+        (0, 0): base_img,
+        (+5, 0): flip_img,
+        (+5, -5): pg.transform.rotozoom(flip_img, 45, 1.0),
+        (0, -5): pg.transform.rotozoom(flip_img, 90, 1.0),
+        (-5, -5): pg.transform.rotozoom(base_img, -45, 1.0),
+        (-5, 0): base_img,
+        (-5, +5): pg.transform.rotozoom(base_img, 45, 1.0),
+        (0, +5): pg.transform.rotozoom(flip_img, -90, 1.0),
+        (+5, +5): pg.transform.rotozoom(flip_img, -45, 1.0),
+    }
+    return kk_dict
+kk_imgs = get_kk_imgs()
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -115,7 +136,7 @@ def main():
         kk_rct.move_ip(sum_mv)
         if check_bound(kk_rct) != (True, True):
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
-        screen.blit(kk_img, kk_rct)
+        kk_img = kk_imgs.get(tuple(sum_mv), kk_img)
         screen.blit(kk_img, kk_rct)
         pg.display.update()
         tmr += 1
