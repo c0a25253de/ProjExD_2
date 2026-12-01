@@ -1,6 +1,7 @@
 import os
 import random
 import sys
+import time
 import pygame as pg
 
 
@@ -12,6 +13,32 @@ DELTA={
     pg.K_RIGHT:(+5,0),
 }
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
+def gameover(screen: pg.Surface) -> None:
+    """
+    引数: screen（ゲーム画面のSurface）
+    戻り値: なし
+    着弾時に画面をブラックアウトし、泣いているこうかとんと
+    「Game Over」を5秒間表示する
+    """
+    black_img = pg.Surface((WIDTH, HEIGHT))
+    pg.draw.rect(black_img, (0, 0, 0), (0, 0, WIDTH, HEIGHT))
+    black_img.set_alpha(180)
+
+    font = pg.font.Font(None, 80)
+    txt_img = font.render("Game Over", True, (255, 255, 255))
+    txt_rct = txt_img.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+
+    kk_cry_img = pg.transform.rotozoom(pg.image.load("fig/8.png"), 0, 0.9)
+    kk_cry_rct1 = kk_cry_img.get_rect(midright=(txt_rct.left - 20, txt_rct.centery))
+    kk_cry_rct2 = kk_cry_img.get_rect(midleft=(txt_rct.right + 20, txt_rct.centery))
+
+    black_img.blit(txt_img, txt_rct)
+    black_img.blit(kk_cry_img, kk_cry_rct1)
+    black_img.blit(kk_cry_img, kk_cry_rct2)
+    screen.blit(black_img, [0, 0])
+    pg.display.update()
+    time.sleep(5)
 
 def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     """
@@ -53,6 +80,7 @@ def main():
             vy = -vy
         screen.blit(bb_img, bb_rct)
         if kk_rct.colliderect(bb_rct):
+            gameover(screen)
             return
         key_lst = pg.key.get_pressed()
         sum_mv = [0, 0]
