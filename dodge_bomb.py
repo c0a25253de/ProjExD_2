@@ -2,6 +2,7 @@ import os
 import random
 import sys
 import time
+import math
 import pygame as pg
 
 
@@ -39,6 +40,28 @@ def gameover(screen: pg.Surface) -> None:
     screen.blit(black_img, [0, 0])
     pg.display.update()
     time.sleep(5)
+
+def calc_orientation(
+    org: pg.Rect,
+    dst: pg.Rect,
+    current_xy: tuple[float, float],
+) -> tuple[float, float]:
+    """
+    引数:
+        org: 移動元となるRect（爆弾）
+        dst: 移動先となるRect（こうかとん）
+        current_xy: 現在の速度ベクトル (vx, vy)
+    戻り値:
+        更新後の速度ベクトル (vx, vy)
+    爆弾からこうかとんへ向かう方向ベクトルを計算する（距離300未満は慣性を維持）
+    """
+    diff_x = dst.centerx - org.centerx
+    diff_y = dst.centery - org.centery
+    norm = math.hypot(diff_x, diff_y)
+    if norm < 300:
+        return current_xy
+    target_norm = math.sqrt(50)
+    return diff_x / norm * target_norm, diff_y / norm * target_norm
 
 def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
     """
@@ -87,7 +110,7 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
         (+5, +5): pg.transform.rotozoom(flip_img, -45, 1.0),
     }
     return kk_dict
-kk_imgs = get_kk_imgs()
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -99,6 +122,7 @@ def main():
     pg.draw.circle(bb_img, (255, 0, 0), (10, 10), 10)
     bb_img.set_colorkey((0, 0, 0))
     bb_imgs, bb_accs = init_bb_imgs()
+    kk_imgs = get_kk_imgs()
     bb_img = bb_imgs[0]
     bb_rct = bb_img.get_rect()
     bb_rct.center = random.randint(0, WIDTH), random.randint(0, HEIGHT)
@@ -110,6 +134,7 @@ def main():
             if event.type == pg.QUIT: 
                 return
         screen.blit(bg_img, [0, 0]) 
+        vx, vy = calc_orientation(bb_rct, kk_rct, (vx, vy))
         idx = min(tmr // 500, 9)
         avx = vx * bb_accs[idx]
         avy = vy * bb_accs[idx]
