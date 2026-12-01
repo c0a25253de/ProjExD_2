@@ -15,6 +15,7 @@ DELTA={
 }
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
+
 def gameover(screen: pg.Surface) -> None:
     """
     引数: screen（ゲーム画面のSurface）
@@ -41,6 +42,7 @@ def gameover(screen: pg.Surface) -> None:
     pg.display.update()
     time.sleep(5)
 
+
 def calc_orientation(
     org: pg.Rect,
     dst: pg.Rect,
@@ -63,6 +65,7 @@ def calc_orientation(
     target_norm = math.sqrt(50)
     return diff_x / norm * target_norm, diff_y / norm * target_norm
 
+
 def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
     """
     引数: なし
@@ -78,6 +81,7 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
     bb_accs: list[int] = [a for a in range(1, 11)]
     return bb_imgs, bb_accs
 
+
 def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     """
     引数: obj_rct（こうかとんRectまたは爆弾Rect）
@@ -89,6 +93,7 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     if obj_rct.top < 0 or HEIGHT < obj_rct.bottom:
         tate = False
     return yoko, tate
+
 
 def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
     """
@@ -110,6 +115,7 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
         (+5, +5): pg.transform.rotozoom(flip_img, -45, 1.0),
     }
     return kk_dict
+
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
