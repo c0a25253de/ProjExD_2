@@ -40,6 +40,21 @@ def gameover(screen: pg.Surface) -> None:
     pg.display.update()
     time.sleep(5)
 
+def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
+    """
+    引数: なし
+    戻り値: (爆弾Surfaceのリスト, 加速度のリスト) のタプル
+    時間経過に応じて爆弾を拡大・加速させるための10段階のリストを生成する
+    """
+    bb_imgs: list[pg.Surface] = []
+    for r in range(1, 11):
+        bb_img = pg.Surface((20 * r, 20 * r))
+        pg.draw.circle(bb_img, (255, 0, 0), (10 * r, 10 * r), 10 * r)
+        bb_img.set_colorkey((0, 0, 0))
+        bb_imgs.append(bb_img)
+    bb_accs: list[int] = [a for a in range(1, 11)]
+    return bb_imgs, bb_accs
+
 def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     """
     引数: obj_rct（こうかとんRectまたは爆弾Rect）
@@ -62,6 +77,8 @@ def main():
     bb_img = pg.Surface((20, 20))
     pg.draw.circle(bb_img, (255, 0, 0), (10, 10), 10)
     bb_img.set_colorkey((0, 0, 0))
+    bb_imgs, bb_accs = init_bb_imgs()
+    bb_img = bb_imgs[0]
     bb_rct = bb_img.get_rect()
     bb_rct.center = random.randint(0, WIDTH), random.randint(0, HEIGHT)
     vx, vy = +5, +5
@@ -72,7 +89,14 @@ def main():
             if event.type == pg.QUIT: 
                 return
         screen.blit(bg_img, [0, 0]) 
-        bb_rct.move_ip(vx, vy)
+        idx = min(tmr // 500, 9)
+        avx = vx * bb_accs[idx]
+        avy = vy * bb_accs[idx]
+        bb_img = bb_imgs[idx]
+        center = bb_rct.center
+        bb_rct = bb_img.get_rect()
+        bb_rct.center = center
+        bb_rct.move_ip(avx, avy)
         yoko, tate = check_bound(bb_rct)
         if not yoko:
             vx = -vx
